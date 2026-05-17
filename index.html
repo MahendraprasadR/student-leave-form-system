@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave & OD Request Portal | Auth</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #020d24;
+            /* Deep space dark blue */
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            min-height: 100vh;
+        }
+
+        /* Starry/Galaxy Background Simulation */
+        .stellar-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(45, 126, 219, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(29, 217, 217, 0.3) 0%, transparent 40%);
+        }
+
+        .stellar-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 40px 70px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 50px 160px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 90px 40px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 130px 80px, #ffffff, rgba(0, 0, 0, 0)),
+                radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0, 0, 0, 0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            opacity: 0.5;
+            animation: twinkle 4s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% {
+                opacity: 0.3;
+            }
+
+            100% {
+                opacity: 0.7;
+            }
+        }
+
+        .split-layout {
+            display: flex;
+            width: 100vw;
+            min-height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Left Side */
+        .split-left {
+            flex: 1.3;
+            padding: 3rem 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .top-logo-card {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            width: max-content;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .top-logo-card img {
+            height: 55px;
+        }
+
+        .welcome-title {
+            font-size: 3.2rem;
+            font-weight: 700;
+            margin: 0 0 1rem 0;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6),
+                0 0 25px rgba(100, 200, 255, 0.5),
+                0 0 40px rgba(50, 150, 255, 0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.15rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.85);
+            margin: 0 0 3rem 0;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            max-width: 800px;
+        }
+
+        .feature-item {
+            background: linear-gradient(135deg, rgba(26, 68, 145, 0.5), rgba(15, 38, 90, 0.3));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(135, 206, 250, 0.25);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: inset 0 0 15px rgba(135, 206, 250, 0.05), 0 4px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, rgba(34, 88, 185, 0.6), rgba(20, 50, 115, 0.4));
+            border-color: rgba(135, 206, 250, 0.5);
+            box-shadow: inset 0 0 25px rgba(135, 206, 250, 0.15), 0 8px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .feature-icon-box {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            background: linear-gradient(135deg, rgba(70, 150, 230, 0.2), rgba(30, 80, 150, 0.1));
+            border: 1px solid rgba(135, 206, 250, 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: inset 0 0 10px rgba(100, 200, 255, 0.2);
+        }
+
+        .feature-text h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 0.3rem 0;
+            color: #ffffff;
+        }
+
+        .feature-text p {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .hero-register-btn {
+            background: linear-gradient(90deg, #1E40AF, #0E8DB1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1rem 3rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 3rem;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(14, 141, 177, 0.5);
+            transition: all 0.3s ease;
+            width: fit-content;
+        }
+
+        .hero-register-btn:hover {
+            box-shadow: 0 0 35px rgba(30, 160, 200, 0.7);
+            transform: scale(1.02);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Right Side / Form */
+        .split-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(22, 45, 90, 0.1);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.6);
+            border-left: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(100, 200, 255, 0.1);
+            pointer-events: none;
+        }
+
+        .auth-logo-center {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo-center .logo-box {
+            background: white;
+            padding: 0.75rem 1rem;
+            display: inline-block;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        .auth-logo-center img {
+            height: 65px;
+            display: block;
+        }
+
+        .empower-text {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .role-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.3rem;
+            margin-bottom: 2rem;
+        }
+
+        .role-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .role-tab.active {
+            background: #016A70;
+            color: white;
+            box-shadow: 0 4px 10px rgba(1, 106, 112, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.25rem;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #3B4CCA;
+            color: white;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            z-index: 2;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.95);
+            color: #111;
+            transition: all 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-field:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(100, 200, 255, 0.4), inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .submit-bt {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(90deg, #1E40AF, #3B82F6);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            margin-top: 1.5rem;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .submit-bt:hover {
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .bottom-text {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .bottom-text a {
+            color: #60A5FA;
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 5px;
+            transition: color 0.2s;
+        }
+
+        .bottom-text a:hover {
+            color: #93C5FD;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 1100px) {
+            .split-layout {
+                flex-direction: column;
+            }
+
+            .split-left {
+                padding: 3rem 2rem;
+                align-items: center;
+                text-align: center;
+            }
+
+            .welcome-title {
+                text-align: center;
+            }
+
+            .welcome-subtitle {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stellar-bg"></div>
+
+    <div class="split-layout">
+        <!-- Left Pane -->
+        <div class="split-left">
+            <div class="top-logo-card">
+                <img src="mkce-logo.jpg" alt="MKCE Logo">
+            </div>
+
+            <h1 class="welcome-title">MKCE Smart Leave Portal</h1>
+            <p class="welcome-subtitle">A seamless, paperless workflow for managing student Leave and On-Duty requests
+                at M.Kumarasamy College of Engineering.</p>
+
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <div class="feature-icon-box">📝</div>
+                    <div class="feature-text">
+                        <h4>Instant Leave Application</h4>
+                        <p>Submit leave and OD forms with ease</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon-box">📎</div>
+                    <div class="feature-text">
+                        <h4>Evidence Uploads</h4>
+                        <p>Attach proofs securely for On-Duty</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon-box">🔐</div>
+                    <div class="feature-text">
+                        <h4>Multi-tier Workflow</h4>
+                        <p>Seamless routing: CA → Mentor → HOD</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon-box">⏳</div>
+                    <div class="feature-text">
+                        <h4>Real-time Tracking</h4>
+                        <p>Check your approval status live at any time</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon-box">🛡️</div>
+                    <div class="feature-text">
+                        <h4>Role-Based Access</h4>
+                        <p>Secure specific portals for students and staff</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon-box">📁</div>
+                    <div class="feature-text">
+                        <h4>Digital Records</h4>
+                        <p>Maintain a completely paperless history</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="hero-register-btn" id="heroBtn">Register Now</button>
+        </div>
+
+        <!-- Right Pane (Auth Form) -->
+        <div class="split-right">
+            <div class="auth-container">
+                <div class="auth-logo-center">
+                    <div class="logo-box">
+                        <img src="kr-25.jpg" alt="KR Logo">
+                    </div>
+                    <div class="empower-text">LEAVE MANAGEMENT SYSTEM</div>
+                </div>
+
+                <div class="role-tabs">
+                    <div class="role-tab active" id="tabStudent">🎓 Student</div>
+                    <div class="role-tab" id="tabFaculty">👨‍🏫 Faculty</div>
+                </div>
+
+                <form id="authForm">
+                    <!-- Dynamic Role / Type dropdowns -->
+                    <div class="input-group hidden" id="facultyRoleGroup">
+                        <div class="input-icon">💼</div>
+                        <select id="facultyRole" class="input-field" style="appearance: none;">
+                            <option value="CA">CA</option>
+                            <option value="Mentor">Mentor</option>
+                            <option value="HOD">HOD</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">🆔</div>
+                        <input type="text" id="username" class="input-field" placeholder="Student ID" required>
+                    </div>
+
+                    <!-- Hidden fields for Registration -->
+                    <div class="input-group hidden" id="nameGroup">
+                        <div class="input-icon">📝</div>
+                        <input type="text" id="fullName" class="input-field" placeholder="Full Name">
+                    </div>
+
+                    <div class="input-group hidden" id="studentTypeGroup">
+                        <div class="input-icon">🏠</div>
+                        <select id="studentType" class="input-field" style="appearance: none;">
+                            <option value="Day Scholar">Day Scholar</option>
+                            <option value="Hosteller">Hosteller</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group hidden" id="parentMobileGroup">
+                        <div class="input-icon">📱</div>
+                        <input type="tel" id="parentMobile" class="input-field"
+                            placeholder="Parent Mobile Number (10 digit)" pattern="[0-9]{10}">
+                    </div>
+
+                    <div class="input-group">
+                        <div class="input-icon">🔒</div>
+                        <input type="password" id="password" class="input-field" placeholder="Password" required>
+                    </div>
+
+                    <button type="submit" class="submit-bt" id="submitBtn">
+                        ➜ <span id="btnText">Login as Student</span>
+                    </button>
+
+                    <div class="bottom-text">
+                        <span id="toggleText">Need a test account?</span>
+                        <a href="#" id="toggleAuthMode">Register Now</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Latest JS Build -->
+    <script src="app.js?v=4"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let isLoginMode = true;
+            let currentTab = 'Student';
+
+            const tabStudent = document.getElementById('tabStudent');
+            const tabFaculty = document.getElementById('tabFaculty');
+            const facultyRoleGroup = document.getElementById('facultyRoleGroup');
+            const usernameInput = document.getElementById('username');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+
+            const toggleAuthMode = document.getElementById('toggleAuthMode');
+            const nameGroup = document.getElementById('nameGroup');
+            const studentTypeGroup = document.getElementById('studentTypeGroup');
+            const parentMobileGroup = document.getElementById('parentMobileGroup');
+            const toggleText = document.getElementById('toggleText');
+            const heroBtn = document.getElementById('heroBtn');
+
+            const updateButtonText = () => {
+                const action = isLoginMode ? 'Login as' : 'Register';
+                btnText.textContent = `${action} ${currentTab}`;
+            };
+
+            // Switch to Registration via the big left button
+            heroBtn.addEventListener('click', () => {
+                if (isLoginMode) {
+                    toggleAuthMode.click();
+                }
+                // Scroll focus to auth card
+                document.querySelector('.auth-container').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            // Tab Clicking
+            tabStudent.addEventListener('click', () => {
+                currentTab = 'Student';
+                tabStudent.classList.add('active');
+                tabFaculty.classList.remove('active');
+                facultyRoleGroup.classList.add('hidden');
+                usernameInput.placeholder = 'Student ID';
+                studentTypeGroup.classList.toggle('hidden', isLoginMode);
+                parentMobileGroup.classList.toggle('hidden', isLoginMode);
+                updateButtonText();
+            });
+
+            tabFaculty.addEventListener('click', () => {
+                currentTab = 'Faculty';
+                tabFaculty.classList.add('active');
+                tabStudent.classList.remove('active');
+                facultyRoleGroup.classList.remove('hidden');
+                usernameInput.placeholder = 'Faculty ID';
+                studentTypeGroup.classList.add('hidden');
+                parentMobileGroup.classList.add('hidden');
+                updateButtonText();
+            });
+
+            // Auth Mode Toggle
+            toggleAuthMode.addEventListener('click', (e) => {
+                e.preventDefault();
+                isLoginMode = !isLoginMode;
+                nameGroup.classList.toggle('hidden', isLoginMode);
+                studentTypeGroup.classList.toggle('hidden', isLoginMode || currentTab !== 'Student');
+                parentMobileGroup.classList.toggle('hidden', isLoginMode || currentTab !== 'Student');
+                document.getElementById('fullName').required = !isLoginMode;
+
+                if (isLoginMode) {
+                    toggleText.textContent = 'Need a test account?';
+                    toggleAuthMode.textContent = 'Register Now';
+                    heroBtn.textContent = 'Register Now';
+                } else {
+                    toggleText.textContent = 'Already have an account?';
+                    toggleAuthMode.textContent = 'Sign In';
+                    // Hero button shifts behavior slightly when in register mode
+                    heroBtn.textContent = 'Sign In Instead';
+                }
+                updateButtonText();
+            });
+
+            // Form Submit Logic
+            document.getElementById('authForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                const fullName = document.getElementById('fullName').value;
+                const role = currentTab === 'Student' ? 'Student' : document.getElementById('facultyRole').value;
+                const studentType = currentTab === 'Student' ? document.getElementById('studentType').value : null;
+                const parentMobile = currentTab === 'Student' ? document.getElementById('parentMobile').value : null;
+
+                submitBtn.disabled = true;
+                const originalText = btnText.textContent;
+                btnText.textContent = 'Please wait...';
+
+                try {
+                    if (isLoginMode) {
+                        await Auth.login(username, password, role);
+                    } else {
+                        await Auth.register(username, fullName, password, role, studentType, parentMobile);
+                        // smoothly switch back to login mode on success
+                        toggleAuthMode.click();
+                    }
+                } finally {
+                    submitBtn.disabled = false;
+                    btnText.textContent = originalText;
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

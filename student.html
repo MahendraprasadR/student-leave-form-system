@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Leave & OD Requests</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="logo-header">
+        <img src="kr-25.jpg" alt="25 Years KR" class="header-logo">
+        <img src="mkce-logo.jpg" alt="MKCE Logo" class="header-logo logo-main">
+        <img src="ece-logo.jpg" alt="ECE Dept Logo" class="header-logo">
+    </header>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel" style="border-radius: 0; border-right: 1px solid var(--card-border);">
+            <div id="sidebar-profile" class="user-profile">
+                <!-- Profile injected by JS -->
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active">New Request</li>
+                <li class="nav-item">My Requests</li>
+                <li class="nav-item" style="color: var(--danger); margin-top: auto;" onclick="Auth.logout()">Logout</li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <h1>Student Dashboard</h1>
+                <p>Submit and track your leave and ON DUTY requests.</p>
+            </header>
+
+            <div class="grid-2">
+                <!-- Form Section -->
+                <div class="card glass-panel fade-in">
+                    <h2>New Request</h2>
+                    <form id="requestForm">
+                        <div class="form-group">
+                            <label for="reqType">Request Type</label>
+                            <select id="reqType" class="form-control" required>
+                                <option value="Leave">Leave</option>
+                                <option value="OD">ON DUTY (OD)</option>
+                            </select>
+                        </div>
+                        <div class="grid-2" style="gap: 1rem;">
+                            <div class="form-group">
+                                <label for="startDate">From Date</label>
+                                <input type="date" id="startDate" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">To Date</label>
+                                <input type="date" id="endDate" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reason">Reason / Description</label>
+                            <textarea id="reason" class="form-control" placeholder="Please provide detailed reason..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="evidence">Evidence (Mock Upload)</label>
+                            <input type="file" id="evidence" class="form-control" accept=".pdf,.jpg,.png">
+                            <small style="color: var(--text-muted); font-size: 0.75rem;">Optional for Leave, Required for OD.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Request</button>
+                    </form>
+                </div>
+
+                <!-- History Section -->
+                <div class="card glass-panel fade-in" style="animation-delay: 0.1s;">
+                    <h2>My Recent Requests</h2>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentHistoryTable">
+                                <!-- Requests injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js?v=2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = Auth.requireAuth([ROLES.STUDENT]);
+            if (!user) return;
+            
+            UI.renderSidebarProfile(user);
+            
+            const renderHistory = async () => {
+                const reqs = await DB.getRequests({ username: user.username });
+                const tbody = document.getElementById('studentHistoryTable');
+                tbody.innerHTML = reqs.length === 0 ? '<tr><td colspan="3" style="text-align:center; padding: 2rem; color: var(--text-muted);">No requests found. Start by submitting one!</td></tr>' : '';
+                
+                reqs.forEach(req => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${UI.formatDate(req.dateSubmitted)}</td>
+                            <td><strong>${req.type}</strong></td>
+                            <td><span class="badge ${UI.getBadgeClass(req.status)}">${req.status}</span></td>
+                        </tr>
+                    `;
+                });
+            };
+
+            renderHistory();
+
+            document.getElementById('requestForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const newReq = {
+                    student: user.username,
+                    type: document.getElementById('reqType').value,
+                    startDate: document.getElementById('startDate').value,
+                    endDate: document.getElementById('endDate').value,
+                    reason: document.getElementById('reason').value
+                };
+                await DB.addRequest(newReq);
+                alert('Request submitted! It is now Pending CA approval.');
+                e.target.reset();
+                await renderHistory();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - Leave & OD Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="logo-header">
+        <img src="kr-25.jpg" alt="25 Years KR" class="header-logo">
+        <img src="mkce-logo.jpg" alt="MKCE Logo" class="header-logo logo-main">
+        <img src="ece-logo.jpg" alt="ECE Dept Logo" class="header-logo">
+    </header>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel" style="border-radius: 0; border-right: 1px solid var(--card-border);">
+            <div id="sidebar-profile" class="user-profile">
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active">Pending Approvals</li>
+                <li class="nav-item">Action History</li>
+                <li class="nav-item" style="color: var(--danger); margin-top: auto;" onclick="Auth.logout()">Logout</li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <h1 id="dashboardTitle">Staff Dashboard</h1>
+                <p>Review and process student leave/OD requests.</p>
+            </header>
+
+            <div class="card glass-panel fade-in">
+                <h2>Requests Awaiting Your Approval</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Type & Dates</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffRequestsTable">
+                            <!-- Requests injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js?v=2"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = Auth.requireAuth([ROLES.CA, ROLES.MENTOR, ROLES.HOD]);
+            if (!user) return;
+            
+            document.getElementById('dashboardTitle').textContent = `${user.role} Dashboard`;
+            UI.renderSidebarProfile(user);
+            
+            // Determine which status this role is responsible for approving
+            const getTargetStatus = () => {
+                if (user.role === ROLES.CA) return STATUS.PENDING_CA;
+                if (user.role === ROLES.MENTOR) return STATUS.PENDING_MENTOR;
+                if (user.role === ROLES.HOD) return STATUS.PENDING_HOD;
+            };
+
+            // Determine what the next status is if approved
+            const getNextStatus = () => {
+                if (user.role === ROLES.CA) return STATUS.PENDING_MENTOR;
+                if (user.role === ROLES.MENTOR) return STATUS.PENDING_HOD;
+                if (user.role === ROLES.HOD) return STATUS.APPROVED;
+            };
+
+            const targetStatus = getTargetStatus();
+
+            window.handleAction = async (id, action) => {
+                if (action === 'approve') {
+                    if(confirm("Are you sure you want to APPROVE this request? The student's status will advance.")) {
+                        const res = await DB.updateRequestStatus(id, getNextStatus());
+                        if (res && res.smsSent) {
+                            alert(`📲 SMS Notice: A text message was automatically sent to the parent's mobile (${res.mobile}) confirming this approval!`);
+                        }
+                        await renderRequests();
+                    }
+                } else if (action === 'reject') {
+                    if(confirm("Are you sure you want to REJECT this request? This will end the application process.")) {
+                        await DB.updateRequestStatus(id, STATUS.REJECTED);
+                        await renderRequests();
+                    }
+                }
+            };
+
+            const renderRequests = async () => {
+                const reqs = await DB.getRequests({ status: targetStatus });
+                const tbody = document.getElementById('staffRequestsTable');
+                
+                if (reqs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 2rem; color: var(--success); font-weight: 600;">No pending requests for you right now! 🎉</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = '';
+                reqs.forEach(req => {
+                    tbody.innerHTML += `
+                        <tr class="fade-in">
+                            <td>
+                                <strong>${req.student}</strong><br>
+                                <small class="badge badge-pending">${req.id}</small>
+                            </td>
+                            <td>
+                                <strong>${req.type}</strong><br>
+                                <small style="color: var(--text-muted);">${req.startDate} to ${req.endDate}</small>
+                            </td>
+                            <td style="max-width: 300px;">
+                                <p style="font-size: 0.875rem; color: var(--text-main);">${req.reason}</p>
+                            </td>
+                            <td>
+                                <div class="action-cell">
+                                    <button class="btn btn-sm btn-success" onclick="handleAction('${req.id}', 'approve')">Approve</button>
+                                    <button class="btn btn-sm btn-danger" onclick="handleAction('${req.id}', 'reject')">Reject</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            };
+
+            renderRequests();
+        });
+    </script>
+</body>
+</html>
